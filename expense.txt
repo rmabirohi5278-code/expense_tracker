@@ -1,0 +1,4 @@
+Food 3432.22
+Fuel 903.3
+Electricity Bill 450.4
+Water Bill 432.22
