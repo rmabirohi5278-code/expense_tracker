@@ -75,7 +75,9 @@ int main() {
         printf("4. Minimum amount\n");
         printf("5. Show total expense\n");
         printf("6. Check Balance\n");
-        printf("7. Exit\n");
+        printf("7. Edit expense\n");
+        printf("8. Delete expense\n");
+        printf("9. Exit\n");
         printf("Enter your choice: ");
         scanf("%d", &choice);
         printf("\n");
@@ -198,7 +200,91 @@ int main() {
                 break;
             }
 
-            case 7:
+            case 7: {
+                EXP list[100];
+                int n = load_expenses(list, 100);
+                char name[30];
+                int found = 0;
+
+                if (n == 0) {
+                    printf("No expenses recorded yet.\n");
+                    break;
+                }
+
+                printf("Enter the expense name to edit: ");
+                getchar();
+                fgets(name, sizeof(name), stdin);
+                name[strcspn(name, "\n")] = '\0';
+
+                for (int i = 0; i < n; i++) {
+                    if (strcmp(list[i].name, name) == 0) {
+                        printf("Current amount: %.2f\n", list[i].amount);
+                        printf("Enter new amount: ");
+                        scanf("%f", &list[i].amount);
+                        found = 1;
+                        break;
+                    }
+                }
+
+                if (!found) {
+                    printf("Expense not found.\n");
+                    break;
+                }
+
+                fp = fopen("expense.txt", "w");
+                if (fp != NULL) {
+                    for (int i = 0; i < n; i++) {
+                        fprintf(fp, "%s,%f\n", list[i].name, list[i].amount);
+                    }
+                    fclose(fp);
+                }
+                printf("Expense updated!\n");
+                break;
+            }
+
+            case 8: {
+                EXP list[100];
+                int n = load_expenses(list, 100);
+                char name[30];
+                int found = -1;
+
+                if (n == 0) {
+                    printf("No expenses recorded yet.\n");
+                    break;
+                }
+
+                printf("Enter the expense name to delete: ");
+                getchar();
+                fgets(name, sizeof(name), stdin);
+                name[strcspn(name, "\n")] = '\0';
+
+                for (int i = 0; i < n; i++) {
+                    if (strcmp(list[i].name, name) == 0) {
+                        found = i;
+                        break;
+                    }
+                }
+                if (found == -1) {
+                    printf("Expense not found.\n");
+                    break;
+                }
+                for (int i = found; i < n - 1; i++) {
+                    list[i] = list[i + 1];
+                }
+                n--;
+
+                fp = fopen("expense.txt", "w");
+                if (fp != NULL) {
+                    for (int i = 0; i < n; i++) {
+                        fprintf(fp, "%s,%f\n", list[i].name, list[i].amount);
+                    }
+                    fclose(fp);
+                }
+                printf("Expense deleted!\n");
+                break;
+            }
+
+            case 9:
                 exit(1);
 
             default:
